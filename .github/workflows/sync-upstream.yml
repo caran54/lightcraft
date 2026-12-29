@@ -1,8 +1,7 @@
-# Sincronització setmanal del fork amb storytold/lightcraft.
-#   sincronitza-main: avança la branca main del fork fins a l'oficial (només fast-forward).
-#   prova-menapi: fusiona l'oficial en una còpia temporal de menapi i la compila; no puja res.
+# Comprovació setmanal: fusiona storytold/lightcraft en una còpia temporal de menapi i la compila.
+# No puja res. La branca main del fork s'actualitza a part, fora de GitHub Actions.
 # GitHub només executa el cron si aquest fitxer és a la branca per defecte del fork.
-name: Sincronitza amb l'oficial
+name: Prova menapi amb l'oficial
 
 on:
   schedule:
@@ -19,25 +18,6 @@ env:
   UPSTREAM: https://github.com/storytold/lightcraft.git
 
 jobs:
-  sincronitza-main:
-    if: github.repository != 'storytold/lightcraft'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          fetch-depth: 0
-      - name: Avança main fins a l'oficial
-        run: |
-          git remote add upstream "$UPSTREAM"
-          git fetch --no-tags upstream main
-          # Sense --force: si main del fork té commits propis, falla en lloc de perdre'ls.
-          git push origin refs/remotes/upstream/main:refs/heads/main
-
-  # Independent de l'altre job: comprova menapi encara que main no s'hagi pogut actualitzar.
   prova-menapi:
     if: github.repository != 'storytold/lightcraft'
     runs-on: ubuntu-24.04
